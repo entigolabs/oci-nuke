@@ -19,6 +19,7 @@ import (
 	"github.com/oracle/oci-go-sdk/v65/networkloadbalancer"
 	"github.com/oracle/oci-go-sdk/v65/objectstorage"
 	"github.com/oracle/oci-go-sdk/v65/ons"
+	"github.com/oracle/oci-go-sdk/v65/psql"
 )
 
 func computeClient(o *nuke.ListerOpts) (core.ComputeClient, error) {
@@ -156,6 +157,15 @@ func kmsManagementClient(o *nuke.ListerOpts, endpoint string) (keymanagement.Kms
 
 func dnsClient(o *nuke.ListerOpts) (dns.DnsClient, error) {
 	client, err := dns.NewDnsClientWithConfigurationProvider(o.Provider)
+	if err != nil {
+		return client, err
+	}
+	client.SetRegion(o.Region)
+	return client, nil
+}
+
+func psqlClient(o *nuke.ListerOpts) (psql.PostgresqlClient, error) {
+	client, err := psql.NewPostgresqlClientWithConfigurationProvider(o.Provider)
 	if err != nil {
 		return client, err
 	}

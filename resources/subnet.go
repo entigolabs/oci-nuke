@@ -24,7 +24,7 @@ func init() {
 		// balancer/network load balancer created by the in-cluster CCM/ingress
 		// controllers) must be gone first, or OCI rejects the delete with "references
 		// the service VNIC ...".
-		DependsOn: []string{OkeClusterResource, OkeNodePoolResource, LoadBalancerResource, NetworkLoadBalancerResource, OrphanedVnicResource},
+		DependsOn: []string{OkeClusterResource, OkeNodePoolResource, LoadBalancerResource, NetworkLoadBalancerResource, OrphanedVnicResource, PsqlDbSystemResource},
 	})
 }
 

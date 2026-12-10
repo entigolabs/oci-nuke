@@ -26,7 +26,7 @@ func init() {
 		Scope:     nuke.Compartment,
 		Resource:  &OrphanedVnic{},
 		Lister:    &OrphanedVnicLister{},
-		DependsOn: []string{OkeNodePoolResource, OkeClusterResource, LoadBalancerResource, NetworkLoadBalancerResource},
+		DependsOn: []string{OkeNodePoolResource, OkeClusterResource, LoadBalancerResource, NetworkLoadBalancerResource, PsqlDbSystemResource},
 	})
 }
 
