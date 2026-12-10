@@ -13,9 +13,10 @@ import (
 
 const PsqlBackupResource = "OCIPsqlBackup"
 
-// A DB system takes automatic backups, point-in-time ones every few hours and a scheduled
-// one daily, and they stay ACTIVE after the DB system is deleted. Backups depend on the DB
-// systems so that one still running cannot add a backup after this lister has run.
+// A DB system's daily scheduled backup stays ACTIVE after the DB system is deleted. Backups
+// depend on the DB systems so that one still running cannot add a backup after this lister
+// has run. Point-in-time (PITR) backups are skipped: the service manages them and rejects
+// DeleteBackup ("PITR backups are service managed"). Each carries its own retention period.
 func init() {
 	registry.Register(&registry.Registration{
 		Name:      PsqlBackupResource,
@@ -48,6 +49,9 @@ func (l *PsqlBackupLister) List(ctx context.Context, o interface{}) ([]resource.
 		for _, b := range resp.Items {
 			switch b.LifecycleState {
 			case psql.BackupLifecycleStateDeleted, psql.BackupLifecycleStateDeleting:
+				continue
+			}
+			if b.SourceType == psql.BackupSourceTypePitr {
 				continue
 			}
 			resources = append(resources, &PsqlBackup{client: client, ID: b.Id, Name: b.DisplayName})
