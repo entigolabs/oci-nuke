@@ -46,6 +46,7 @@ and `oracle/oke-node-pool` terraform modules create:
 * Object Storage: Bucket (including all object versions, not just current ones)
 * Logging: Log Group, Log
 * Compute: Container Instance
+* Database with PostgreSQL: DB System, Backup (a DB system's automatic backups outlive it)
 * Kubernetes Engine (OKE): Cluster, Node Pool
 * DevOps: Project, Deploy Pipeline, Build Pipeline
 * Notifications: ONS Topic
