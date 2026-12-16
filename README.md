@@ -114,8 +114,8 @@ it. Contributions and issues welcome.
 
 * Go 1.26+
 * OCI credentials - either an API-key/session-token profile in `~/.oci/config`
-  (respecting `OCI_CONFIG_FILE`), or resource principal when run inside an OCI
-  Container Instance. Same credential resolution as the `oci` CLI and
+  (respecting `OCI_CONFIG_FILE` and `OCI_CLI_PROFILE`), or resource principal when run
+  inside an OCI Container Instance. Same credential resolution as the `oci` CLI and
   `entigo-infralib-agent`.
 
 ## Building
@@ -172,6 +172,7 @@ actually delete resources, and `--no-prompt` to skip the interactive confirmatio
 | `--compartment-id` | `OCI_NUKE_COMPARTMENT_ID`   | OCID of the compartment to nuke.                                                                                             |
 | `--region`         | `OCI_REGION`                | OCI region the compartment's resources live in.                                                                             |
 | `--prefix`         | `OCI_NUKE_PREFIX`           | Deployment prefix, repeatable, used to find and filter these deployments' own tenancy-wide resources (dynamic groups, policies, secret keys) out of a namespace shared with everyone else in the tenancy. |
+| `--profile`        | `OCI_CLI_PROFILE`           | Profile in the OCI config file to authenticate with (default `DEFAULT`). A profile the file lacks is an error.              |
 | `--config`         | -                            | Path to the config file (default `config.yaml`).                                                                            |
 | `--no-dry-run`     | -                            | Actually remove resources. Without it, only a dry-run listing is printed.                                                   |
 | `--no-prompt`      | -                            | Skip the interactive confirmation prompt.                                                                                   |

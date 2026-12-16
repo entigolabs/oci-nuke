@@ -1,13 +1,14 @@
 // Package ociutil resolves OCI credentials and account context, mirroring how the
-// entigo-infralib-agent and the oci CLI do it: resource principal when running inside
-// an OCI Container Instance, then the file OCI_CONFIG_FILE names, otherwise the SDK default
-// chain (~/.oci/config, or config env vars).
+// entigo-infralib-agent and the oci CLI do it: the named profile when one is given, resource
+// principal when running inside an OCI Container Instance, then the file OCI_CONFIG_FILE
+// names, otherwise the SDK default chain (~/.oci/config, or config env vars).
 package ociutil
 
 import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	ocicommon "github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/common/auth"
@@ -25,7 +26,10 @@ type OCI struct {
 	UserID string
 }
 
-func newConfigProvider() (ocicommon.ConfigurationProvider, error) {
+func newConfigProvider(profile string) (ocicommon.ConfigurationProvider, error) {
+	if profile != "" {
+		return profileConfigProvider(profile)
+	}
 	if os.Getenv(auth.ResourcePrincipalVersionEnvVar) != "" {
 		return auth.ResourcePrincipalConfigurationProvider()
 	}
@@ -35,13 +39,28 @@ func newConfigProvider() (ocicommon.ConfigurationProvider, error) {
 	return ocicommon.DefaultConfigProvider(), nil
 }
 
-// New resolves credentials and validates the compartment exists and is reachable.
-func New(ctx context.Context, region, compartmentID string) (*OCI, error) {
+// profileConfigProvider reads only the named profile. The SDK's CustomProfileConfigProvider
+// falls back to DEFAULT when the profile is missing, which could select another tenancy.
+func profileConfigProvider(profile string) (ocicommon.ConfigurationProvider, error) {
+	path := os.Getenv("OCI_CONFIG_FILE")
+	if path == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return nil, fmt.Errorf("failed to find the home directory: %w", err)
+		}
+		path = filepath.Join(home, ".oci", "config")
+	}
+	return ocicommon.ConfigurationProviderFromFileWithProfile(path, profile, "")
+}
+
+// New resolves credentials and validates the compartment exists and is reachable. An empty
+// profile uses the default credential chain.
+func New(ctx context.Context, region, compartmentID, profile string) (*OCI, error) {
 	if compartmentID == "" {
 		return nil, fmt.Errorf("compartment id must be set")
 	}
 
-	provider, err := newConfigProvider()
+	provider, err := newConfigProvider(profile)
 	if err != nil {
 		return nil, fmt.Errorf("failed to build OCI configuration provider: %w", err)
 	}

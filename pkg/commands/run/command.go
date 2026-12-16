@@ -31,7 +31,7 @@ func execute(ctx context.Context, cmd *cli.Command) error {
 	compartmentID := cmd.String("compartment-id")
 	prefixes := cmd.StringSlice("prefix")
 
-	oci, err := ociutil.New(ctx, region, compartmentID)
+	oci, err := ociutil.New(ctx, region, compartmentID, cmd.String("profile"))
 	if err != nil {
 		return err
 	}
@@ -167,6 +167,11 @@ func init() {
 			Usage:    "OCI region the compartment's resources live in",
 			Sources:  cli.EnvVars("OCI_REGION"),
 			Required: true,
+		},
+		&cli.StringFlag{
+			Name:    "profile",
+			Usage:   "profile in the OCI config file to authenticate with (default: DEFAULT)",
+			Sources: cli.EnvVars("OCI_CLI_PROFILE"),
 		},
 		&cli.StringSliceFlag{
 			Name: "prefix",
